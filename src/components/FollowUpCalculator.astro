@@ -1,0 +1,43 @@
+---
+// Browser-local Day 2 / Day 5 / Day 9 calculator. No data leaves the page.
+---
+<div class="follow-up-calculator">
+  <label>Quote date <input type="date" id="fc-date" /></label>
+  <label>Client name (optional) <input type="text" id="fc-client" placeholder="Client Name (example)" /></label>
+  <label>Amount (optional) <input type="text" id="fc-amount" placeholder="$1,200 (example)" /></label>
+  <div id="fc-output"></div>
+</div>
+<script>
+  const dateEl = document.getElementById('fc-date');
+  const clientEl = document.getElementById('fc-client');
+  const amountEl = document.getElementById('fc-amount');
+  const out = document.getElementById('fc-output');
+  function addDays(iso, n) {
+    const d = new Date(iso + 'T12:00:00');
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function render() {
+    if (!dateEl.value) { out.innerHTML = ''; return; }
+    const client = clientEl.value.trim() || 'there';
+    const amount = amountEl.value.trim();
+    const amountPart = amount ? ` (${amount})` : '';
+    const rows = [
+      [2, `Hi ${client}, just checking the quote${amountPart} landed okay. Happy to adjust anything that looks off.`],
+      [5, `Hi ${client}, a concrete next step: I can start with the first piece this week if that helps. Want me to hold a slot?`],
+      [9, `Hi ${client}, closing the loop on the quote${amountPart}. If now is not right, a quick "not now" is fine and I will check back later.`],
+    ];
+    out.innerHTML = rows.map(([n, msg]) =>
+      `<section><h3>Day ${n} — ${addDays(dateEl.value, n)}</h3><p>${msg}</p>` +
+      `<button type="button" data-copy="${encodeURIComponent(msg)}">Copy</button></section>`
+    ).join('');
+    out.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = decodeURIComponent(btn.getAttribute('data-copy'));
+        try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+        catch { btn.textContent = 'Select the text above to copy'; }
+      });
+    });
+  }
+  [dateEl, clientEl, amountEl].forEach((el) => el.addEventListener('input', render));
+</script>
